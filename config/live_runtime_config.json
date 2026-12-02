@@ -1,0 +1,7 @@
+{
+  "tls_min_version": "TLSv1.3",
+  "kms_encryption_enabled": true,
+  "public_endpoint_access": false,
+  "audit_logging_level": "STRICT_PCI_DSS",
+  "data_residency_region": "ap-south-1"
+}

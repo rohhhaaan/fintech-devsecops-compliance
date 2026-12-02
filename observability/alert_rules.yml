@@ -1,0 +1,24 @@
+groups:
+  - name: fintech_sla_alerts
+    rules:
+      - alert: HighRegulatoryAPIErrorRate
+        expr: |
+          sum(rate(fintech_api_requests_total{status="500"}[1m]))
+          /
+          sum(rate(fintech_api_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+          compliance_scope: PCI-DSS
+        annotations:
+          summary: "High error rate on Regulatory Reporting API"
+          description: "More than 5% of regulatory submissions are failing over the last 1 minute."
+
+      - alert: HighRegulatoryAPILatency
+        expr: |
+          histogram_quantile(0.95, sum(rate(fintech_api_latency_seconds_bucket[1m])) by (le)) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 latency breached 500ms SLA threshold"

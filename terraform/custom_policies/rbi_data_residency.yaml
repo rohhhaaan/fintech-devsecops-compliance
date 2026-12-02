@@ -1,0 +1,11 @@
+metadata:
+  id: "CKV2_CUSTOM_RBI_001"
+  name: "Ensure AWS provider region enforces RBI data localization (ap-south-1)"
+  category: "GENERAL_SECURITY"
+definition:
+  cond_type: "attribute"
+  resource_types:
+    - "provider.aws"
+  attribute: "region"
+  operator: "equals"
+  value: "ap-south-1"

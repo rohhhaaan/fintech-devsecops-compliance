@@ -1,0 +1,33 @@
+name: FinTech DevSecOps Compliance Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  iac-compliance-scan:
+    name: Policy-as-Code & Secrets Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Checkov (CIS + Custom RBI Policies)
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: terraform/
+          external_checks_dir: terraform/custom_policies/
+          framework: terraform
+          skip_check: CKV_AWS_144,CKV_AWS_18,CKV_AWS_145,CKV2_AWS_62
+          soft_fail: false
+
+      - name: Run Trivy IaC & Secret Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: 'terraform/'
+          scanners: 'misconfig,secret'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
