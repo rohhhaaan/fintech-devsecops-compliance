@@ -12,10 +12,27 @@ provider "aws" {
   region = var.aws_region
 }
 
+data "aws_caller_identity" "current" {}
+
 resource "aws_kms_key" "regulatory_data_key" {
   description             = "KMS key for FinTech regulatory reporting data"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EnableIAMUserPermissions"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+        Action   = "kms:*"
+        Resource = "*"
+      }
+    ]
+  })
 }
 
 resource "aws_s3_bucket" "compliance_archive" {
@@ -26,6 +43,24 @@ resource "aws_s3_bucket_versioning" "archive_versioning" {
   bucket = aws_s3_bucket.compliance_archive.id
   versioning_configuration {
     status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "archive_lifecycle" {
+  bucket = aws_s3_bucket.compliance_archive.id
+
+  rule {
+    id     = "rbi-7-year-audit-retention"
+    status = "Enabled"
+
+    transition {
+      days          = 90
+      storage_class = "GLACIER"
+    }
+
+    expiration {
+      days = 2555
+    }
   }
 }
 
