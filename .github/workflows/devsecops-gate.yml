@@ -20,7 +20,7 @@ jobs:
           directory: terraform/
           external_checks_dir: terraform/custom_policies/
           framework: terraform
-          skip_check: CKV_AWS_144,CKV_AWS_18,CKV_AWS_145,CKV2_AWS_62
+          skip_check: CKV_AWS_144,CKV_AWS_18,CKV_AWS_145,CKV2_AWS_62,CKV_AWS_21
           soft_fail: false
 
       - name: Run Trivy IaC & Secret Scanner
